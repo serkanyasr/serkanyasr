@@ -24,6 +24,14 @@ I'm <b>Serkan YAŞAR</b>,  I am developing myself in Artificial Intelligence, Da
 
 <br/>
 
+<p align="center">
+  <img src="./assets/activity-heatmap.svg" alt="Commit activity across work and personal accounts" width="100%" />
+  <img src="./assets/activity-stats.svg" alt="Combined commit stats" width="100%" />
+</p>
+<p align="center"><sub>Most of my day-to-day coding happens on my work account (private client repos). These cards combine both accounts and update daily; they show counts only.</sub></p>
+
+<br/>
+
 
 <p align="left">
   <img 
@@ -31,11 +39,7 @@ I'm <b>Serkan YAŞAR</b>,  I am developing myself in Artificial Intelligence, Da
     width="400"
     src="https://github-readme-stats.vercel.app/api/wakatime?username=serkanyasr&layout=compact&langs_count=8&title_color=ff9900&text_color=cccccc&icon_color=ff9900&bg_color=232f3e"
     alt="serkanyasr-wakatime-time" />
-  <img 
-    height="160" 
-    width="400"
-    src="https://github-readme-stats.vercel.app/api?username=serkanyasr&hide_border=false&show_icons=true&include_all_commits=true&number_format=long&title_color=ff9900&text_color=cccccc&icon_color=ff9900&bg_color=232f3e"
-    alt="serkanyasr-github-stats" />
+
 </p>
 
 

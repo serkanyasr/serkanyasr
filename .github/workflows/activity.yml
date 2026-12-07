@@ -1,0 +1,45 @@
+name: Combined activity
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect daily commit counts
+        env:
+          WORK_TOKEN: ${{ secrets.WORK_TOKEN }}
+          PERSONAL_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
+          AUTHOR_IDENTITIES: ${{ secrets.AUTHOR_IDENTITIES }}
+          EXCLUDE_REPOS: serkanyasr/activity-mirror
+        run: python scripts/collect.py
+
+      - name: Render cards
+        run: python scripts/render.py
+
+      - name: Update mirror repo
+        env:
+          PERSONAL_TOKEN: ${{ secrets.PERSONAL_TOKEN }}
+        run: |
+          git clone -q "https://x-access-token:${PERSONAL_TOKEN}@github.com/serkanyasr/activity-mirror.git" mirror
+          python scripts/mirror.py mirror "Serkan Yaşar" "80819652+serkanyasr@users.noreply.github.com"
+          git -C mirror push -q origin HEAD:main
+
+      - name: Commit cards
+        run: |
+          git config user.name "Serkan Yaşar"
+          git config user.email "80819652+serkanyasr@users.noreply.github.com"
+          git add assets data
+          git diff --cached --quiet || git commit -m "Update activity cards" && git push
