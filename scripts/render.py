@@ -140,11 +140,58 @@ def stats(today: date) -> str:
     return "".join(out)
 
 
+LANG_COLORS = ["#ff9900", "#4fb3d9", "#7ccf8a", "#c77dff", "#ff6b6b", "#ffd166", "#5eead4", "#94a3b8"]
+
+
+def wakatime() -> dict | None:
+    """Public WakaTime stats; falls back to the last saved copy."""
+    import urllib.request
+    cache = ROOT / "data" / "wakatime.json"
+    try:
+        with urllib.request.urlopen("https://wakatime.com/api/v1/users/serkanyasr/stats", timeout=30) as r:
+            d = json.load(r)["data"]
+        keep = {"total": d["human_readable_total"],
+                "languages": [{"name": l["name"], "percent": l["percent"], "text": l["text"]}
+                              for l in d["languages"] if l["name"] != "Other"][:8]}
+        cache.write_text(json.dumps(keep, indent=1))
+        return keep
+    except Exception:
+        return json.loads(cache.read_text()) if cache.exists() else None
+
+
+def languages(w: dict) -> str:
+    width, height = 908, 200
+    langs = w["languages"]
+    shown = sum(l["percent"] for l in langs) or 1
+    out = [f"<svg xmlns='http://www.w3.org/2000/svg' width='{width}' height='{height}' viewBox='0 0 {width} {height}'>",
+           f"<rect width='100%' height='100%' rx='8' fill='{BG}'/>",
+           f"<text x='20' y='32' fill='{ACCENT}' font-size='17' font-weight='600' {FONT}>{w['total']} of tracked coding time</text>",
+           f"<text x='20' y='50' fill='{MUTED}' font-size='11.5' {FONT}>WakaTime across all my editors · top languages</text>"]
+    x, bw = 20.0, width - 40
+    out.append(f"<clipPath id='bar'><rect x='20' y='68' width='{bw}' height='12' rx='6'/></clipPath><g clip-path='url(#bar)'>")
+    for i, l in enumerate(langs):
+        seg = bw * l["percent"] / shown
+        out.append(f"<rect x='{x:.1f}' y='68' width='{seg + 0.5:.1f}' height='12' fill='{LANG_COLORS[i]}'/>")
+        x += seg
+    out.append("</g>")
+    col = (width - 40) // 2
+    for i, l in enumerate(langs):
+        cx, cy = 20 + (i % 2) * col, 108 + (i // 2) * 24
+        out.append(f"<circle cx='{cx + 5}' cy='{cy - 4}' r='5' fill='{LANG_COLORS[i]}'/>")
+        out.append(f"<text x='{cx + 18}' y='{cy}' fill='{TEXT}' font-size='12.5' {FONT}>{l['name']}</text>")
+        out.append(f"<text x='{cx + col - 20}' y='{cy}' fill='{MUTED}' font-size='12' text-anchor='end' {FONT}>{l['text']} · {l['percent']:.1f}%</text>")
+    out.append("</svg>")
+    return "".join(out)
+
+
 def main() -> None:
     today = date.today()
     OUT.mkdir(exist_ok=True)
     (OUT / "activity-heatmap.svg").write_text(heatmap(today))
     (OUT / "activity-stats.svg").write_text(stats(today))
+    w = wakatime()
+    if w:
+        (OUT / "languages.svg").write_text(languages(w))
 
 
 if __name__ == "__main__":

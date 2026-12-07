@@ -33,13 +33,8 @@ I'm <b>Serkan YAŞAR</b>,  I am developing myself in Artificial Intelligence, Da
 <br/>
 
 
-<p align="left">
-  <img 
-    height="160" 
-    width="400"
-    src="https://github-readme-stats.vercel.app/api/wakatime?username=serkanyasr&layout=compact&langs_count=8&title_color=ff9900&text_color=cccccc&icon_color=ff9900&bg_color=232f3e"
-    alt="serkanyasr-wakatime-time" />
-
+<p align="center">
+  <img src="./assets/languages.svg" alt="Languages by coding time (WakaTime)" width="100%" />
 </p>
 
 
